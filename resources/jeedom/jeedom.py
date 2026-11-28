@@ -20,6 +20,7 @@ import _thread as thread
 import requests
 from datetime import datetime
 import collections
+import collections.abc
 import os
 import queue
 import json
@@ -131,8 +132,8 @@ class jeedom_com():
     def merge_dict(self, d1, d2):
         for k, v2 in d2.items():
             v1 = d1.get(k)  # returns None if v1 has no value for this key
-            if (isinstance(v1, collections.Mapping) and
-                    isinstance(v2, collections.Mapping)):
+            if (isinstance(v1, collections.abc.Mapping) and
+                    isinstance(v2, collections.abc.Mapping)):
                 self.merge_dict(v1, v2)
             else:
                 d1[k] = v2

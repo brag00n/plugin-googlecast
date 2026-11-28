@@ -29,6 +29,17 @@ class googlecast extends eqLogic
     private $_collectDate = '';
     public static $_widgetPossibility = array('custom' => true);
     private $_lightsave = false;
+    /* Environnement virtuel Python créé par resources/install.sh (hors du plugin) */
+    const VENV_PATH = '/opt/googlecast-venv';
+
+    /**
+     * Interpréteur Python du démon : celui du venv s'il existe, sinon python3 système.
+     */
+    public static function getPython()
+    {
+        $venv = self::VENV_PATH . '/bin/python3';
+        return is_executable($venv) ? $venv : '/usr/bin/python3';
+    }
 
     const GCAST_MODELS = array(
         'chromecast audio' =>
@@ -945,7 +956,7 @@ class googlecast extends eqLogic
             throw new Exception(__('Veuillez vérifier la configuration', __FILE__));
         }
         $googlecast_path = realpath(dirname(__FILE__) . '/../../resources');
-        $cmd = '/usr/bin/python3 ' . $googlecast_path . '/googlecast.py';
+        $cmd = self::getPython() . ' ' . $googlecast_path . '/googlecast.py';
         #$cmd .= ' --scantimeout 10';
         $cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel('googlecast'));
         $cmd .= ' --socketport ' . config::byKey('socketport', 'googlecast');

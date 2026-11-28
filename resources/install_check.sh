@@ -1,32 +1,18 @@
 #!/bin/bash
-if ! python3 -V 2>&1 | grep -q "Python 3"; then
+# Vérifie les dépendances de googlecast dans le venv (créé par install.sh).
+# Affiche "ok" ou "nok" (lu par googlecast::dependancy_info()).
+VENV=${GOOGLECAST_VENV:-/opt/googlecast-venv}
+PYTHON=${VENV}/bin/python3
+
+if [ ! -x ${PYTHON} ]; then
     echo "nok"
     exit 0
 fi
 
-pip3cmd=$(compgen -ac | grep -E '^pip-?3' | sort -r | head -1)
-if [[ -z  $pip3cmd ]]; then     # pip3 not found
-    if python3 -m pip -V 2>&1 | grep -q -i "^pip " ; then     # but try other way
-        pip3cmd="python3 -m pip"
-    else
-        echo "nok"
-        exit 0
-    fi
-fi
-if [[ !  -z  $pip3cmd  ]]; then     # pip3 found
-    $(sudo $pip3cmd list 2>/dev/null | grep -E "zeroconf|requests|protobuf|bs4|websocket-client|tqdm" | wc -l > /tmp/dependancycheck_googlecast)
-    content=$(cat /tmp/dependancycheck_googlecast 2>/dev/null)
-    rm -f /tmp/dependancycheck_googlecast
-    if [[ -z  $content  ]]; then
-        content=0
-    fi
-    if [ "$content" -lt 6  ];then
-        echo "nok"
-        exit 0
-    fi
+# Les 8 bibliothèques exigées par le démon, importées dans le venv
+if ${PYTHON} -c "import requests, click, bs4, six, tqdm, websocket, zeroconf, casttube, google.protobuf" >/dev/null 2>&1; then
+    echo "ok"
 else
     echo "nok"
-    exit 0
 fi
-echo "ok"
 exit 0

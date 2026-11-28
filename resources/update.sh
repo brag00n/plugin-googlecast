@@ -1,16 +1,12 @@
 #!/bin/bash
+# Mise à jour légère des dépendances de googlecast, dans le venv (créé par install.sh).
+# $1 = dossier resources du plugin
+VENV=${GOOGLECAST_VENV:-/opt/googlecast-venv}
+PYTHON=${VENV}/bin/python3
 
-pip3cmd=$(compgen -ac | grep -E '^pip-?3' | sort -r | head -1)
-if [[ -z  $pip3cmd ]]; then     # pip3 not found
-    if python3 -m pip -V 2>&1 | grep -q -i "^pip " ; then     # but try other way
-        pip3cmd="python3 -m pip"
-    fi
-fi
-
-if [[ ! -z  $pip3cmd ]]; then     # pip3 found
+if [ -x ${PYTHON} ]; then
     echo "-- Updating requirements :"
-    echo $(sudo $pip3cmd install -r $1/requirements.txt)
-    # echo $(sudo $pip3cmd install -r $1/requirements-nodep.txt --no-deps)
+    echo $(sudo ${PYTHON} -m pip install -r $1/requirements.txt)
 else
-    echo "Error: Cound not found pip3 program to update python dependencies !"
+    echo "Error: virtual environment ${VENV} not found, launch the dependencies installation first."
 fi
