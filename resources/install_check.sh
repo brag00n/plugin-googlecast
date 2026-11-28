@@ -1,6 +1,11 @@
 #!/bin/bash
 # Vérifie les dépendances de googlecast dans le venv (créé par install.sh).
 # Affiche "ok" ou "nok" (lu par googlecast::dependancy_info()).
+# Ancien système (sans EXTERNALLY-MANAGED, avant Debian 12) : vérification d'origine du plugin.
+if ! ls /usr/lib/python3*/EXTERNALLY-MANAGED >/dev/null 2>&1; then
+    exec /bin/bash "$(dirname "${BASH_SOURCE[0]}")/install_check_legacy.sh" "$@"
+fi
+
 VENV=${GOOGLECAST_VENV:-/opt/googlecast-venv}
 PYTHON=${VENV}/bin/python3
 

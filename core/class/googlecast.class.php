@@ -37,8 +37,22 @@ class googlecast extends eqLogic
      */
     public static function getPython()
     {
+        // Ancien système (avant Debian 12) : python3 système, comme dans le plugin d'origine
+        if (!self::useVenv()) {
+            return '/usr/bin/python3';
+        }
         $venv = self::VENV_PATH . '/bin/python3';
         return is_executable($venv) ? $venv : '/usr/bin/python3';
+    }
+
+    /**
+     * Système récent (Debian 12+) : pip3 système refusé (PEP 668, fichier EXTERNALLY-MANAGED),
+     * les dépendances sont dans le venv. Sinon : fonctionnement d'origine du plugin.
+     * (Les scripts install.sh, install_check.sh et update.sh font le même test.)
+     */
+    public static function useVenv()
+    {
+        return count(glob('/usr/lib/python3*/EXTERNALLY-MANAGED')) > 0;
     }
 
     const GCAST_MODELS = array(

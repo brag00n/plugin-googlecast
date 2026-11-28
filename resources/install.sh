@@ -3,11 +3,18 @@
 # - Format de log et principe repris de plugin-jeemcp / plugin-blea (resources/install_apt.sh).
 # - Rien n'est installé avec "pip3" au niveau système (compatible Debian 12+ / PEP 668).
 # - Le venv est SUPPRIMÉ puis recréé à chaque lancement (relance = environnement propre).
-# - Les versions sont figées dans requirements.txt (voir le commentaire de ce fichier : protobuf).
+# - Les versions sont figées dans requirements-venv.txt (voir le commentaire de ce fichier : protobuf).
 
 export PROGRESS_FILE=/tmp/dependancy_googlecast_in_progress
 if [ ! -z $1 ]; then
 	PROGRESS_FILE=$1
+fi
+
+# Ancien système (sans EXTERNALLY-MANAGED, avant Debian 12) : script d'origine du plugin, inchangé.
+# Le venv n'est utilisé que sur les systèmes récents où pip3 système est refusé (PEP 668).
+if ! ls /usr/lib/python3*/EXTERNALLY-MANAGED >/dev/null 2>&1; then
+	echo "Ancien système détecté (pas de EXTERNALLY-MANAGED) : installation d'origine (resources/install_legacy.sh)"
+	exec /bin/bash "$(dirname "${BASH_SOURCE[0]}")/install_legacy.sh" "$@"
 fi
 
 RESOURCES_PATH=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -178,9 +185,9 @@ sudo ${PYTHON} -m pip install --upgrade pip wheel setuptools 2>&1 |logPipe INFO
 CHECK_STATUS $? 58
 
 log INFO " "
-log INFO "======== Install Python libraries from requirements.txt (in venv):"
+log INFO "======== Install Python libraries from requirements-venv.txt (in venv):"
 SET_PROGRESS 60
-sudo ${PYTHON} -m pip install -r ${RESOURCES_PATH}/requirements.txt 2>&1 |logPipe INFO
+sudo ${PYTHON} -m pip install -r ${RESOURCES_PATH}/requirements-venv.txt 2>&1 |logPipe INFO
 CHECK_STATUS $? 90
 
 log INFO " "

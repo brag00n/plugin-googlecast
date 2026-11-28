@@ -5,8 +5,6 @@ bs4
 six
 tqdm
 websocket-client
-# protobuf : les fichiers *_pb2.py embarqués dans pychromecast sont générés avec un ancien protoc.
-# protobuf >= 4 les refuse ("Descriptors cannot be created directly") : 3.20.x est la dernière version compatible.
-protobuf==3.20.3
+protobuf>=3.0.0
 zeroconf>=0.25.1
 casttube>=0.2.0
